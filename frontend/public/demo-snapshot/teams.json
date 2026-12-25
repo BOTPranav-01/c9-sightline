@@ -1,0 +1,120 @@
+{
+  "teams": [
+    {
+      "team_id": "79",
+      "name": "Cloud9",
+      "other_names": "",
+      "series_count": 19,
+      "events": [
+        "VCT Americas - Kickoff 2025",
+        "VCT Americas - Stage 1 2025",
+        "VCT Americas - Stage 2 2025"
+      ],
+      "is_cloud9": true
+    },
+    {
+      "team_id": "3429",
+      "name": "Cloud9 GC",
+      "other_names": "",
+      "series_count": 9,
+      "events": [
+        "Game Changers NA - Split 2 2026"
+      ],
+      "is_cloud9": true
+    },
+    {
+      "team_id": "53638",
+      "name": "Made In Brazil",
+      "other_names": "MIBR (2)",
+      "series_count": 46,
+      "events": [
+        "Game Changers BR - Kickoff 2025",
+        "Game Changers BR - Kickoff 2026",
+        "Game Changers BR - Season Finals 2025",
+        "Game Changers BR - Split 1 2025",
+        "Game Changers BR - Split 1 2026",
+        "Game Changers BR - Split 2 2025",
+        "Game Changers BR - Split 2 2026",
+        "Game Changers Championship - 2025"
+      ],
+      "is_cloud9": false
+    },
+    {
+      "team_id": "3416",
+      "name": "VISA KR\u00dc Blaze",
+      "other_names": "",
+      "series_count": 44,
+      "events": [
+        "Game Changers Championship - 2025",
+        "Game Changers LATAM - Kickoff 2026",
+        "Game Changers LATAM - Main Event 2025",
+        "Game Changers LATAM - Split 1 2025",
+        "Game Changers LATAM - Split 1 2026",
+        "Game Changers LATAM - Split 2 2025",
+        "Game Changers LATAM - Split 2 2026"
+      ],
+      "is_cloud9": false
+    },
+    {
+      "team_id": "53005",
+      "name": "Team Liquid Visa",
+      "other_names": "",
+      "series_count": 41,
+      "events": [
+        "Game Changers BR - Kickoff 2025",
+        "Game Changers BR - Kickoff 2026",
+        "Game Changers BR - Season Finals 2025",
+        "Game Changers BR - Split 1 2025",
+        "Game Changers BR - Split 1 2026",
+        "Game Changers BR - Split 2 2025",
+        "Game Changers BR - Split 2 2026",
+        "Game Changers Championship - 2025"
+      ],
+      "is_cloud9": false
+    },
+    {
+      "team_id": "53550",
+      "name": "MYVRA",
+      "other_names": "",
+      "series_count": 36,
+      "events": [
+        "Game Changers LATAM - Kickoff 2026",
+        "Game Changers LATAM - Main Event 2025",
+        "Game Changers LATAM - Split 1 2025",
+        "Game Changers LATAM - Split 1 2026",
+        "Game Changers LATAM - Split 2 2025",
+        "Game Changers LATAM - Split 2 2026"
+      ],
+      "is_cloud9": false
+    },
+    {
+      "team_id": "3769",
+      "name": "Akave Esports",
+      "other_names": "",
+      "series_count": 34,
+      "events": [
+        "Game Changers LATAM - Kickoff 2026",
+        "Game Changers LATAM - Main Event 2025",
+        "Game Changers LATAM - Split 1 2025",
+        "Game Changers LATAM - Split 1 2026",
+        "Game Changers LATAM - Split 2 2025",
+        "Game Changers LATAM - Split 2 2026"
+      ],
+      "is_cloud9": false
+    },
+    {
+      "team_id": "4313",
+      "name": "Fusion",
+      "other_names": "Fusion X",
+      "series_count": 33,
+      "events": [
+        "Game Changers LATAM - Main Event 2025",
+        "Game Changers LATAM - Split 1 2025",
+        "Game Changers LATAM - Split 1 2026",
+        "Game Changers LATAM - Split 2 2025",
+        "Game Changers LATAM - Split 2 2026"
+      ],
+      "is_cloud9": false
+    }
+  ]
+}

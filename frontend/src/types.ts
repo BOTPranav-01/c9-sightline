@@ -33,6 +33,8 @@ export interface UtilityCluster {
   dominant_time_bucket: string;
   cx: number;
   cy: number;
+  avg_origin_nx?: number;
+  avg_origin_ny?: number;
   zone_label: string;
   cast_count: number;
   rounds_count: number;
@@ -76,6 +78,8 @@ export interface WeaponCluster {
   cluster_id: string;
   cx: number;
   cy: number;
+  avg_origin_nx?: number;
+  avg_origin_ny?: number;
   zone_label: string;
   posture: string;
   dominant_side: string;

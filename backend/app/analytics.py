@@ -292,6 +292,9 @@ def build_team_scouting_report(
             agent_rounds = agent_side_rounds
             _, zone_lbl = classify_tactical_zone(cl["cx"], cl["cy"], def_spawn, atk_spawn, dominant_side)
 
+            avg_ox = round(sum(m["origin_nx"] for m in members) / len(members), 4)
+            avg_oy = round(sum(m["origin_ny"] for m in members) / len(members), 4)
+
             utility_clusters.append({
                 "cluster_id": f"u-{cluster_seq}",
                 "tier": tier,
@@ -304,6 +307,8 @@ def build_team_scouting_report(
                 "dominant_time_bucket": dominant_time,
                 "cx": cl["cx"],
                 "cy": cl["cy"],
+                "avg_origin_nx": avg_ox,
+                "avg_origin_ny": avg_oy,
                 "zone_label": zone_lbl,
                 "cast_count": cl["count"],
                 "rounds_count": len(unique_rounds),

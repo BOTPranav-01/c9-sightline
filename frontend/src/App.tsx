@@ -70,21 +70,40 @@ export function App() {
   const [selectedClusterId, setSelectedClusterId] = useState<string | null>(null);
   const [evidenceTitle, setEvidenceTitle] = useState<string>('');
   const [evidenceRows, setEvidenceRows] = useState<EvidenceItem[]>([]);
+  const [demoMode, setDemoMode] = useState<'live' | 'snapshot'>('live');
+  const [snapshotEmptyNote, setSnapshotEmptyNote] = useState<string | null>(null);
 
   useEffect(() => {
+    const pickInitialTeam = (list: TeamOption[]) => {
+      const preferred = list.find((t) => t.team_id === '79') || list.find((t) => !t.is_cloud9 && t.series_count >= 6) || list[0];
+      if (preferred) setSelectedTeamId(preferred.team_id);
+    };
+
     fetch('/api/teams')
       .then(async (r) => {
-        if (!r.ok) throw new Error((await r.json()).detail || 'Failed to load teams');
+        const ct = r.headers.get('content-type') || '';
+        if (!r.ok || !ct.includes('application/json')) throw new Error('API unavailable');
         return r.json();
       })
       .then((data) => {
-        const list: TeamOption[] = data.teams || [];
-        setTeams(list);
-        // Default cleanly to Cloud9 GC (9 fast 5Hz series) or first VCT opponent
-        const preferred = list.find((t) => t.team_id === '79') || list.find((t) => !t.is_cloud9 && t.series_count >= 6) || list[0];
-        if (preferred) setSelectedTeamId(preferred.team_id);
+        setDemoMode('live');
+        pickInitialTeam(data.teams || []);
+        setTeams(data.teams || []);
       })
-      .catch((err) => setError(err.message));
+      .catch(() => {
+        fetch('./demo-snapshot/teams.json')
+          .then((r) => {
+            if (!r.ok) throw new Error('Snapshot unavailable');
+            return r.json();
+          })
+          .then((data) => {
+            const list: TeamOption[] = data.teams || [];
+            setDemoMode('snapshot');
+            setTeams(list);
+            pickInitialTeam(list);
+          })
+          .catch((err) => setError(err.message));
+      });
   }, []);
 
   useEffect(() => {
@@ -92,6 +111,42 @@ export function App() {
     const controller = new AbortController();
     setLoading(true);
     setError(null);
+
+    if (demoMode === 'snapshot') {
+      const url = mapName
+        ? `./demo-snapshot/reports/${selectedTeamId}_${mapName}.json`
+        : `./demo-snapshot/reports/${selectedTeamId}.json`;
+      fetch(url, { signal: controller.signal })
+        .then((r) => (r.ok ? r.json() : fetch(`./demo-snapshot/reports/${selectedTeamId}.json`, { signal: controller.signal }).then((fb) => fb.json())))
+        .then((raw: ScoutingReport) => {
+          const filteredClusters = raw.utility_clusters.filter((uc) => {
+            if (side && uc.dominant_side !== side) return false;
+            if (tier && uc.tier !== tier) return false;
+            if (timeBucket && uc.dominant_time_bucket !== timeBucket) return false;
+            if (agent && uc.agent !== agent) return false;
+            return true;
+          });
+          const filteredWClusters = raw.weapon_profiler.clusters.filter((wc) => {
+            if (side && wc.dominant_side !== side) return false;
+            if (timeBucket && wc.dominant_time_bucket !== timeBucket) return false;
+            return true;
+          });
+          setReport({
+            ...raw,
+            utility_clusters: filteredClusters,
+            weapon_profiler: { ...raw.weapon_profiler, clusters: filteredWClusters },
+          });
+          setSelectedClusterId(null);
+          setEvidenceRows([]);
+          setSnapshotEmptyNote(null);
+        })
+        .catch((err) => {
+          if (err.name !== 'AbortError') setError(err.message);
+        })
+        .finally(() => setLoading(false));
+      return () => controller.abort();
+    }
+
     const params = new URLSearchParams();
     params.set('max_series', String(maxSeries));
     if (mapName) params.set('map_name', mapName);
@@ -113,6 +168,7 @@ export function App() {
         setReport(data);
         setSelectedClusterId(null);
         setEvidenceRows([]);
+        setSnapshotEmptyNote(null);
       })
       .catch((err) => {
         if (err.name !== 'AbortError') setError(err.message);
@@ -120,10 +176,17 @@ export function App() {
       .finally(() => setLoading(false));
 
     return () => controller.abort();
-  }, [selectedTeamId, mapName, side, playerId, agent, tier, timeBucket, eventName, weapon, includeBuyPhase, maxSeries]);
+  }, [demoMode, selectedTeamId, mapName, side, playerId, agent, tier, timeBucket, eventName, weapon, includeBuyPhase, maxSeries]);
 
   useEffect(() => {
     if (rightTab !== 'compare' || !selectedTeamId) return;
+    if (demoMode === 'snapshot') {
+      fetch(`./demo-snapshot/comparisons/${selectedTeamId}_vs_${baselineId}.json`)
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => { if (d) setComparison(d); })
+        .catch(() => {});
+      return;
+    }
     const params = new URLSearchParams({
       opponent_id: selectedTeamId,
       baseline_id: baselineId,
@@ -135,7 +198,7 @@ export function App() {
       .then((r) => r.json())
       .then((d) => setComparison(d))
       .catch(() => {});
-  }, [rightTab, selectedTeamId, baselineId, mapName, side, weapon]);
+  }, [demoMode, rightTab, selectedTeamId, baselineId, mapName, side, weapon]);
 
   const filteredTeams = useMemo(() => {
     const q = teamSearch.trim().toLowerCase();
@@ -155,12 +218,22 @@ export function App() {
     setSelectedClusterId(c.cluster_id);
     setEvidenceTitle(`${c.ability_display} (${c.agent.toUpperCase()}) • ${c.round_rate_pct}% at ${c.zone_label}`);
     setEvidenceRows(c.evidence);
+    setSnapshotEmptyNote(
+      c.evidence.length === 0
+        ? `${c.rounds_count}/${c.eligible_rounds} rounds (${c.round_rate_pct}%) • ${c.dominant_player} (${c.dominant_side}, ${c.dominant_time_bucket}). Raw series/timestamp records are omitted from public previews per GRID license; run locally with STL_DATA_DIR for round-by-round drill-down.`
+        : null,
+    );
   };
 
   const openWeaponCluster = (w: WeaponCluster) => {
     setSelectedClusterId(w.cluster_id);
     setEvidenceTitle(`${weapon.toUpperCase()} Hotspot • ${w.zone_label} (${w.obs_count} obs)`);
     setEvidenceRows(w.evidence);
+    setSnapshotEmptyNote(
+      w.evidence.length === 0
+        ? `${w.obs_count} observations across ${w.rounds_count} rounds (${w.kills} kills, ${w.first_kills} first kills). Run locally with STL_DATA_DIR for round-by-round drill-down.`
+        : null,
+    );
   };
 
   const c9Teams = teams.filter((t) => t.is_cloud9);
@@ -180,6 +253,11 @@ export function App() {
                 <span className="text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full bg-[#FF4655]/15 text-[#FF4655] border border-[#FF4655]/40">
                   VAL &amp; GC Scouting
                 </span>
+                {demoMode === 'snapshot' && (
+                  <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                    Public Aggregate Preview
+                  </span>
+                )}
               </div>
               <p className="text-[11px] text-zinc-400">
                 3D Aim-Ray Utility Projection &amp; Operator Tendency Intelligence • GRID + Supplement Engine
@@ -528,28 +606,38 @@ export function App() {
           </div>
 
           {/* Interactive Round Evidence Drawer */}
-          {evidenceRows.length > 0 && (
+          {(evidenceRows.length > 0 || snapshotEmptyNote) && (
             <div className="rounded-2xl border border-[#FF4655]/50 bg-[#0D0E12] p-3.5 shadow-xl">
               <div className="flex items-center justify-between mb-2">
                 <h4 className="text-xs font-bold text-[#FF4655] flex items-center gap-1.5">
                   <Eye className="w-4 h-4" /> Evidence Drill-Down: {evidenceTitle}
                 </h4>
-                <button onClick={() => setEvidenceRows([])} className="text-zinc-400 hover:text-white">
+                <button
+                  onClick={() => {
+                    setEvidenceRows([]);
+                    setSnapshotEmptyNote(null);
+                  }}
+                  className="text-zinc-400 hover:text-white"
+                >
                   <X className="w-4 h-4" />
                 </button>
               </div>
-              <div className="max-h-44 overflow-y-auto divide-y divide-zinc-800/80 text-[11px]">
-                {evidenceRows.map((ev, i) => (
-                  <div key={i} className="py-1.5 flex items-center justify-between gap-2">
-                    <span className="text-zinc-200 font-medium">
-                      Series <code className="text-[#FF4655]">{ev.series_id}</code> • Rd {ev.round_num} • {ev.player_name} ({ev.side})
-                    </span>
-                    <span className="text-zinc-400 shrink-0">
-                      {ev.time_bucket} • {ev.event_name.split(' - ')[0]}
-                    </span>
-                  </div>
-                ))}
-              </div>
+              {snapshotEmptyNote ? (
+                <p className="text-xs text-zinc-300 leading-relaxed">{snapshotEmptyNote}</p>
+              ) : (
+                <div className="max-h-44 overflow-y-auto divide-y divide-zinc-800/80 text-[11px]">
+                  {evidenceRows.map((ev, i) => (
+                    <div key={i} className="py-1.5 flex items-center justify-between gap-2">
+                      <span className="text-zinc-200 font-medium">
+                        Series <code className="text-[#FF4655]">{ev.series_id}</code> • Rd {ev.round_num} • {ev.player_name} ({ev.side})
+                      </span>
+                      <span className="text-zinc-400 shrink-0">
+                        {ev.time_bucket} • {ev.event_name.split(' - ')[0]}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           )}
         </section>

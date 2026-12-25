@@ -180,32 +180,57 @@ export const TacticalRadar: React.FC<Props> = ({
           />
         ))}
 
-        {/* 3D Aim Rays (Caster Origin -> Projected Landing) */}
-        {showUtility && showRays && radarCasts.slice(0, 180).map((c) => {
-          const color = TIER_COLORS[c.tier] || '#94a3b8';
-          const ox = px(c.origin_nx);
-          const oy = py(c.origin_ny);
-          const lx = px(c.landing_nx);
-          const ly = py(c.landing_ny);
-          const moved = Math.hypot(lx - ox, ly - oy) > 3;
-          return (
-            <g key={c.event_id} opacity={0.48}>
-              {moved && (
-                <line
-                  x1={ox}
-                  y1={oy}
-                  x2={lx}
-                  y2={ly}
-                  stroke={color}
-                  strokeWidth={1.2}
-                  strokeDasharray="3 2"
-                />
-              )}
-              <circle cx={ox} cy={oy} r={2} fill="#cbd5e1" opacity={0.7} />
-              <circle cx={lx} cy={ly} r={3.2} fill={color} />
-            </g>
-          );
-        })}
+        {/* 3D Aim Rays (Caster Origin -> Projected Landing, or Cluster Mean Vectors in Aggregate Preview) */}
+        {showUtility && showRays && (radarCasts.length > 0
+          ? radarCasts.slice(0, 180).map((c) => {
+              const color = TIER_COLORS[c.tier] || '#94a3b8';
+              const ox = px(c.origin_nx);
+              const oy = py(c.origin_ny);
+              const lx = px(c.landing_nx);
+              const ly = py(c.landing_ny);
+              const moved = Math.hypot(lx - ox, ly - oy) > 3;
+              return (
+                <g key={c.event_id} opacity={0.48}>
+                  {moved && (
+                    <line
+                      x1={ox}
+                      y1={oy}
+                      x2={lx}
+                      y2={ly}
+                      stroke={color}
+                      strokeWidth={1.2}
+                      strokeDasharray="3 2"
+                    />
+                  )}
+                  <circle cx={ox} cy={oy} r={2} fill="#cbd5e1" opacity={0.7} />
+                  <circle cx={lx} cy={ly} r={3.2} fill={color} />
+                </g>
+              );
+            })
+          : utilityClusters.map((uc) => {
+              if (uc.avg_origin_nx === undefined || uc.avg_origin_ny === undefined) return null;
+              const color = TIER_COLORS[uc.tier] || '#94a3b8';
+              const ox = px(uc.avg_origin_nx);
+              const oy = py(uc.avg_origin_ny);
+              const lx = px(uc.cx);
+              const ly = py(uc.cy);
+              if (Math.hypot(lx - ox, ly - oy) <= 4) return null;
+              return (
+                <g key={`mean-ray-${uc.cluster_id}`} opacity={0.72}>
+                  <line
+                    x1={ox}
+                    y1={oy}
+                    x2={lx}
+                    y2={ly}
+                    stroke={color}
+                    strokeWidth={1.8}
+                    strokeDasharray="4 3"
+                    markerEnd="url(#arrowHead)"
+                  />
+                  <circle cx={ox} cy={oy} r={3} fill="#e4e4e7" />
+                </g>
+              );
+            }))}
 
         {/* Raw Weapon Position Points */}
         {showWeapons && weaponObs.slice(0, 180).map((w, idx) => {
