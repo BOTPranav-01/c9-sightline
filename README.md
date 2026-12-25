@@ -1,6 +1,7 @@
 # C9 SIGHTLINE — VALORANT & Game Changers Tactical Scouting Engine
 
-> **Cloud9 × JetBrains: Sky's The Limit Hackathon 2026** | Category 1 (VALORANT & Game Changers) + Bonus Track (Best AI-Powered Workflow Story)
+> **Cloud9 × JetBrains: Sky's The Limit Hackathon 2026** | Category 1 (VALORANT & Game Changers) + Bonus Track (Best AI-Powered Workflow Story)  
+> **Live Public Judge Demo:** https://botpranav-01.github.io/c9-sightline/
 
 **C9 Sightline** is a visual-first tactical intelligence war room built for Cloud9 and Cloud9 GC coaching staff. It transforms raw GRID `.jsonl.zst` series telemetry and 3D `val-ability-supplements` aim vectors into actionable utility heatmaps, ballistic/ray-cast landing projections, Operator & Odin angle-timing profiles, and match-day anti-strat playbooks.
 
