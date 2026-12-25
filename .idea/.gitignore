@@ -1,0 +1,5 @@
+# Ignore local JetBrains workspace state while keeping shared runConfigurations
+.idea/*
+!.idea/runConfigurations/
+!.idea/modules.xml
+!.idea/*.iml
