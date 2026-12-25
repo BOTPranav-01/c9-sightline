@@ -44,6 +44,7 @@ export function App() {
   const [baselineId, setBaselineId] = useState<string>('79');
 
   // Dynamic tactical filters
+  const [maxSeries, setMaxSeries] = useState<number>(8);
   const [mapName, setMapName] = useState<string>('');
   const [side, setSide] = useState<string>('');
   const [playerId, setPlayerId] = useState<string>('');
@@ -92,6 +93,7 @@ export function App() {
     setLoading(true);
     setError(null);
     const params = new URLSearchParams();
+    params.set('max_series', String(maxSeries));
     if (mapName) params.set('map_name', mapName);
     if (side) params.set('side', side);
     if (playerId) params.set('player_id', playerId);
@@ -118,7 +120,7 @@ export function App() {
       .finally(() => setLoading(false));
 
     return () => controller.abort();
-  }, [selectedTeamId, mapName, side, playerId, agent, tier, timeBucket, eventName, weapon, includeBuyPhase]);
+  }, [selectedTeamId, mapName, side, playerId, agent, tier, timeBucket, eventName, weapon, includeBuyPhase, maxSeries]);
 
   useEffect(() => {
     if (rightTab !== 'compare' || !selectedTeamId) return;
@@ -268,6 +270,7 @@ export function App() {
               </span>
               <button
                 onClick={() => {
+                  setMaxSeries(8);
                   setMapName('');
                   setSide('');
                   setPlayerId('');
@@ -280,6 +283,20 @@ export function App() {
               >
                 Reset
               </button>
+            </div>
+
+            <div>
+              <label htmlFor="sample-depth" className="text-[11px] font-semibold text-zinc-400 block mb-1">Sample Depth</label>
+              <select
+                id="sample-depth"
+                value={maxSeries}
+                onChange={(e) => setMaxSeries(Number(e.target.value))}
+                className="w-full rounded-lg bg-black border border-zinc-800 px-2 py-1.5 text-xs text-zinc-100"
+              >
+                <option value={8}>8 series</option>
+                <option value={15}>15 series</option>
+                <option value={25}>25 series</option>
+              </select>
             </div>
 
             {/* Map Chips */}

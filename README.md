@@ -66,4 +66,6 @@ Open `http://localhost:5173`.
 ---
 
 ## JetBrains Tooling
-- Built and maintained with **JetBrains PyCharm** (Python FastAPI backend, `pytest` runner, DuckDB/data inspection), **WebStorm** (React + TypeScript tactical radar UI), and **JetBrains Junie / Air** (see [AI_SHOWCASE.md](AI_SHOWCASE.md)).
+- Built and maintained with **JetBrains PyCharm `2026.3.2`** (Python FastAPI backend, shared `.idea/runConfigurations/`, `pytest` runner), **JetBrains Air** (agentic frontend feature workflows), and **JetBrains AI** (automated regression test generation). See [AI_SHOWCASE.md](AI_SHOWCASE.md) for full workflow logs and screenshots.
+
+![C9 Sightline Live Tactical Radar](docs/images/c9-sightline-radar.png)

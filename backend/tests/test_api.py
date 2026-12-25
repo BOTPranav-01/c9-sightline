@@ -84,3 +84,29 @@ def test_api_health_teams_report_and_compare(tmp_path: Path, monkeypatch) -> Non
     r_cmp = client.get("/api/compare?opponent_id=110&baseline_id=79")
     assert r_cmp.status_code == 200
     assert r_cmp.json()["opponent"]["team"]["team_name"] == "Sentinels"
+
+    report_calls: list[tuple[str, dict, str]] = []
+
+    def controlled_get_team_report(team_id: str, filters: dict | None = None, max_series: int = 8) -> dict:
+        requested_map = (filters or {}).get("map_name")
+        default_map = "bind" if team_id == "110" else "lotus"
+        active_map = requested_map or default_map
+        report_calls.append((team_id, filters or {}, active_map))
+        return {
+            "active_map": active_map,
+            "team": {"team_id": team_id, "team_name": "Sentinels" if team_id == "110" else "Cloud9"},
+            "sample_summary": {},
+            "tier_breakdown": {},
+            "utility_clusters": [],
+            "weapon_profiler": {},
+        }
+
+    monkeypatch.setattr(test_store, "get_team_report", controlled_get_team_report)
+    r_cmp_default_map = client.get("/api/compare?opponent_id=110&baseline_id=79")
+    assert r_cmp_default_map.status_code == 200
+    assert r_cmp_default_map.json()["map_name"] == "bind"
+    assert report_calls == [
+        ("110", {"map_name": None, "side": None, "weapon": "operator"}, "bind"),
+        ("110", {"map_name": "bind", "side": None, "weapon": "operator"}, "bind"),
+        ("79", {"map_name": "bind", "side": None, "weapon": "operator"}, "bind"),
+    ]

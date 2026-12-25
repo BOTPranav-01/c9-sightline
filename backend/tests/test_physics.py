@@ -1,7 +1,24 @@
 """Unit tests for 3D supplement frame selection, low-rate detection, and landing projection."""
 
+import pytest
+
 from app.ability_catalog import classify_ability
 from app.physics import normalize_to_map, project_ability_landing, resolve_cast_pose
+
+
+@pytest.mark.parametrize(
+    ("ability_slug", "expected_tier", "expected_projection"),
+    [
+        ("unknown-trap-device", "placeable", "ray_ground"),
+        ("unknown-smoke-ability", "smoke", "tactical_map"),
+        ("unknown-molly-ability", "reactive_stall", "ballistic"),
+    ],
+)
+def test_unknown_ability_heuristic_fallback(ability_slug: str, expected_tier: str, expected_projection: str) -> None:
+    ability = classify_ability(ability_slug)
+
+    assert ability.tier == expected_tier
+    assert ability.projection == expected_projection
 
 
 def test_gap_exceeded_uses_nearest_frame_not_interpolated() -> None:

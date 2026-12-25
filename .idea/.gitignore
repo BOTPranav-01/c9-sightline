@@ -1,5 +1,9 @@
-# Ignore local JetBrains workspace state while keeping shared runConfigurations
-.idea/*
-!.idea/runConfigurations/
-!.idea/modules.xml
-!.idea/*.iml
+# Ignore local PyCharm workspace/cache state while keeping shared IDE config & runConfigurations
+*
+!.gitignore
+!runConfigurations/
+!runConfigurations/**
+!modules.xml
+!misc.xml
+!vcs.xml
+!*.iml
